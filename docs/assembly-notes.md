@@ -4,6 +4,8 @@ These notes describe the breadboard prototype, its assembly challenges,
 and the observations made during bench testing. They distinguish
 reported test observations from formal calibration or safety validation.
 
+The project primarily targeted Jahan Pump Co.'s pump products. Company restrictions limit publicly shared test material to the initial test subjects documented here. These notes describe that public prototype work; they do not describe the full extent or results of unpublished company work.
+
 ## Build order
 
 Each stage was brought up before the next one was added.
@@ -107,11 +109,11 @@ They are reported or recalled, and the numbers were not kept as a record.
   saw-plugged-in, switched-off state.
 - Voltage was compared with a multimeter at one point, with the earlier build.
 - The attempted welder test was abandoned because of excessive noise.
-- No trip test, trip-time measurement or fail-safe test was run.
+- No controlled trip test, trip-time measurement or fail-safe test is included in these public records.
 - These tests do not establish the protection system's trip accuracy,
   fail-safe behavior, long-term reliability, or suitability for a real
   pump panel.
-- The prototype has not been validated on the real pump installation.
+- These initial test records do not establish performance on a Jahan Pump installation. Company-specific test material is outside the public scope.
 
 ## What I would do differently
 

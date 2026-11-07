@@ -2,7 +2,7 @@
 
 **ESP32-Based Prototype for Three-Phase Pump Motor Monitoring and Protection**
 
-A personal engineering prototype exploring low-cost monitoring and protective control for three-phase industrial pump motors. The design uses an ESP32, current and voltage sensing modules, a display, and a relay interface to detect selected electrical faults and signal a protective trip.
+An ESP32 engineering project focused primarily on monitoring and protective control for Jahan Pump Co.'s three-phase pump products. This repository contains the prototype, development material, and initial test subjects permitted for public release. The design uses an ESP32, current and voltage sensing modules, a display, and a relay interface to detect selected electrical faults and signal a protective trip.
 
 The project is intended to demonstrate embedded systems, sensor acquisition, fault-detection logic, and integration concepts relevant to industrial pump protection. It is **not a certified motor-protection device** and must not be relied upon as the sole means of protecting equipment or people.
 
@@ -23,30 +23,32 @@ The prototype is designed to complement conventional motor-protection equipment,
 
 ## Scope and Permission
 
-This is a personal engineering project developed alongside my experience at Jahan Pump Co. Permission was granted to publish the prototype's hardware and assembly material, monitoring and control concepts, wiring illustrations, photographs, and engineering documentation.
+The main application target was Jahan Pump Co.'s pump products. Company restrictions limit the publicly shared test material to the initial test subjects. The bandsaw and attempted welder tests documented here belong to that initial development work.
 
-The company's polished commercial design and other proprietary material are outside the scope of this repository. This repository describes a personal prototype and should not be interpreted as an official or certified Jahan Pump product.
+Permission was granted to publish the prototype hardware and assembly material, monitoring and control concepts, wiring illustrations, photographs, and engineering documentation included here. The company's commercial design and other proprietary material are excluded.
 
-## Implemented and Planned Protection
+Implementation details and limitations below refer to the published prototype and committed firmware. The public records do not describe the full extent or results of work on Jahan Pump products. No conclusion about unpublished testing should be drawn from their absence here. This repository is a personal engineering portfolio and does not represent an official or certified Jahan Pump product.
 
-The distinction between implemented features and future work is important: listing a fault as a possible motor hazard does not mean the current firmware detects it.
+## Published Prototype: Implementation Status
+
+The table describes the committed firmware and the verification evidence available in this repository.
 
 | Condition or feature | Status |
 |---|---|
-| Three-phase current measurement | Implemented in the prototype. Calibration against a reference is not yet documented |
-| Phase-voltage measurement | Implemented in the prototype. The scale factor was checked at one voltage only; see Known Issues |
+| Three-phase current measurement | Implemented in the prototype. Reference-based calibration is not documented in the public records |
+| Phase-voltage measurement | Implemented in the prototype. A one-point comparison is reported for an earlier firmware build; see Known Issues |
 | Overcurrent detection | Implemented in code. Limit is 150% of a per-pump full-load current set in the source |
-| Under/overvoltage detection | Implemented in code, not verified. Levels depend on the uncalibrated scale |
+| Under/overvoltage detection | Implemented in code; verification is not documented publicly. Levels depend on the uncalibrated scale |
 | OLED operating and trip indications | Implemented, including the trip cause |
 | LED status indication | Implemented |
 | Manual reset input | Implemented |
-| Relay output for the contactor-coil control circuit | Prototype interface implemented. The relay stays open until start-up checks pass, and a watchdog is armed |
-| Phase-loss detection | Implemented in code; thresholds not validated |
+| Relay output for the contactor-coil control circuit | Prototype interface implemented. The relay is enabled after display/ADC initialization, before sensor conditions are evaluated; watchdog setup is included |
+| Phase-loss detection | Implemented in code; validation is not documented publicly |
 | Phase-imbalance detection | Implemented in code; threshold not validated |
-| Measured end-to-end fault trip time | Not yet established by a documented timing test |
-| Certified protection performance | Outside the project's scope |
+| Measured end-to-end fault trip time | No timing result is included in the public records |
+| Certified protection performance | Not established by this repository |
 
-Implementation status describes the current prototype, not a guarantee of correct operation under all electrical or environmental conditions. Thresholds, sensor calibration, measurement accuracy, and response time require appropriate verification before any operational use.
+Implementation status describes the published prototype, not a guarantee of correct operation under all electrical or environmental conditions. Thresholds, sensor calibration, measurement accuracy, and response time require appropriate verification before any operational use.
 
 ## Hardware
 
@@ -73,13 +75,13 @@ The firmware acquires sensor readings, evaluates the implemented protection cond
 
 The startup window is **5 seconds**. It opens when the firmware detects a motor start (a phase current above 0.5 A after the motor was off) and inhibits the overcurrent and imbalance checks only. It is a startup behavior, not a measured fault-response time.
 
-The overcurrent limit is 150% of `PUMP_FLA`, the pump's full-load current, which is set in the source for each pump (the committed value is 10 A, so 15 A). The voltage window is 150 V to 280 V, phase loss is a phase below 80 V while another is present, and imbalance is a phase current more than 25% from the average. Voltage and current values pass through a median over three passes. An overcurrent condition must persist for 500 ms. The voltage scale factor is still marked "calibrate later" in the code. It was compared with a multimeter at one point (235 V), not across the operating range, so these voltage levels have not been validated.
+The overcurrent limit is 150% of `PUMP_FLA`, the pump's full-load current, which is set in the source for each pump (the committed value is 10 A, so 15 A). The voltage window is 150 V to 280 V, phase loss is a phase below 80 V while another is present, and imbalance is a phase current more than 25% from the average. Voltage and current values pass through a median over three passes. An overcurrent condition must persist for 500 ms. The voltage scale factor is still marked "calibrate later" in the code. A comparison at one point (235 V) is reported for an earlier firmware build, whose calibration differs from the committed sketch. That observation does not validate the committed sketch or its voltage thresholds.
 
-On every trip, the cause is shown on the OLED and written to the serial port with a timestamp. The relay is held open until the display and ADC initialise, and an 8-second watchdog is armed after that.
+On every trip, the cause is shown on the OLED and written to the serial port with a timestamp. The relay is held open while the display and ADC initialise. The code then configures an 8-second watchdog and enables the relay before the first sensor-evaluation pass. These initialization steps do not verify that the measured electrical conditions are acceptable.
 
-Each processing pass reads the ADS1115 current channels repeatedly. By inspection of the code, a trip needs several passes of at least 0.3 seconds each, so the response is of the order of a second or more. **End-to-end trip time has not yet been measured and documented**, so this README makes no claim that the system trips within a specific number of electrical cycles or within a verified time limit.
+Current acquisition, voltage acquisition, filtering, and the overcurrent confirmation timer all contribute to response time. The 500 ms overcurrent timer is not an end-to-end trip-time measurement. No measured trip-time result is included in the public records.
 
-A timing result should be added only after a controlled test records the interval between fault injection and the corresponding trip output, including the test conditions and measurement method.
+Manual reset clears the trip and enables the relay without checking that the fault has cleared first; a continuing fault is evaluated again on the next processing pass. A power cycle or watchdog reboot also clears the RAM-held trip latch.
 
 ## Requirements Specification
 
@@ -131,8 +133,9 @@ Based on the committed firmware, `firmware/main.prototype/main.prototype.ino`.
 
 | Issue | Effect |
 |---|---|
-| The voltage scale factor was checked at one point only (235 V against a multimeter) | Accuracy across the range is unknown, so the 150 V, 280 V and 80 V levels are unvalidated |
+| The only reported voltage comparison (235 V against a multimeter) used an earlier firmware build | It does not establish the accuracy or thresholds of the committed sketch |
 | The trip latch is held in RAM | A power cycle or watchdog reboot clears it and re-arms the relay |
+| Manual reset enables the relay without first checking whether the fault has cleared | A persistent fault is evaluated again on the next processing pass |
 | Limits are compile-time constants, including the pump's full-load current | A different pump needs the constant changed and the board re-flashed |
 | Voltage and imbalance trips have no explicit confirmation time | Only the median over three passes filters short disturbances |
 | Events go to the serial port only | Faults cannot be reviewed without a connected host |
@@ -140,20 +143,28 @@ Based on the committed firmware, `firmware/main.prototype/main.prototype.ino`.
 | The watchdog call is written for ESP32 Arduino core 2.x | A build on core 3.x may not compile |
 | The 150 % limit has no documented basis | The limit needs a stated rationale before any use |
 
-General limitations:
+Limits of the public evidence:
 
-- Current and voltage measurement accuracy has not yet been documented through reference-based testing.
-- Protection thresholds have not all been validated experimentally.
-- End-to-end fault detection and trip response time have not yet been measured and documented.
-- The firmware and hardware have not been certified as a motor-protection system.
+- The records do not establish current and voltage measurement accuracy across the operating range.
+- Experimental validation of all protection thresholds is not included.
+- No measured end-to-end fault detection and trip response time is included.
+- This repository provides no certification of the published firmware or hardware as a motor-protection system.
 
-This repository documents a personal engineering prototype and its development status. It does not establish certified protective performance or suitability for deployment in an industrial installation.
+This repository documents the publicly shareable prototype and its development records. It does not establish certified protective performance or suitability for deployment in an industrial installation.
 
 ## Testing
 
-Bench observations are recorded in [`docs/assembly-notes.md`](docs/assembly-notes.md). They are a retest on 27 October 2026 with the committed sketch (current readings in six states with a bandsaw, read from the display, with no clamp-meter comparison recorded), earlier observations from an earlier firmware build (a voltage comparison with a multimeter at one point and a current comparison with a clamp meter), and an abandoned welder test.
+The publicly shareable observations are recorded in [`docs/assembly-notes.md`](docs/assembly-notes.md):
 
-With the saw plugged in but switched off, the monitor reads about 1.5 A on all three phases while a clamp meter reads 0 A. This is a measurement effect and its cause is unresolved. No trip test, trip-time measurement or fail-safe test is documented, and the prototype has not been validated on the real pump panel.
+- **27 October 2026 retest:** OLED current readings in six states using a BMSY 230 DG bandsaw and the committed sketch. A clamp meter was read only with the saw plugged in and switched off.
+- **Earlier firmware build:** Reported current comparisons with a clamp meter and a voltage comparison at one point with a multimeter. Its calibration differs from the committed sketch.
+- **Welder test:** Abandoned because of excessive noise.
+
+With the saw plugged in but switched off, the monitor read about 1.5 A per phase while the clamp meter read 0 A. The cause of this discrepancy remains unresolved in the published prototype. There are no recorded reference-current comparisons for the other five retest states.
+
+No controlled trip test, trip-time measurement, or fail-safe test is included in the public test records. A photograph showing a tripped display is a build record, not a documented verification of the protection behavior.
+
+Jahan Pump products were the main project target, but company restrictions limit the test subjects shared here to the initial development tests. These records do not establish performance on a Jahan Pump installation or describe unpublished company work.
 
 ## Safety notes
 

@@ -3,6 +3,7 @@
 #include <Adafruit_SSD1306.h>
 #include <Adafruit_ADS1X15.h>
 #include "esp_task_wdt.h"
+#include "esp_arduino_version.h"
 
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
@@ -124,7 +125,18 @@ void setup() {
   if (nSamples < 40) nSamples = 40;
 
   // init ok → enable protection and arm watchdog
-  esp_task_wdt_init(8, true);          // 8 s timeout, panic reboot
+  // 8 s timeout, panic reboot
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  // core 3.x starts the task WDT itself; init() would fail, so reconfigure it
+  esp_task_wdt_config_t wdtCfg = {
+    .timeout_ms     = 8000,
+    .idle_core_mask = 0,
+    .trigger_panic  = true,
+  };
+  esp_task_wdt_reconfigure(&wdtCfg);
+#else
+  esp_task_wdt_init(8, true);
+#endif
   esp_task_wdt_add(NULL);
 
   digitalWrite(RELAY_PIN, HIGH);

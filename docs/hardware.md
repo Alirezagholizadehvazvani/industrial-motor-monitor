@@ -131,8 +131,10 @@ Do not infer a safe contactor state from the GPIO logic alone.
 
 ## Software environment
 
-- ESP32 Arduino core 2.0.17 (reported, 27 October 2026). The sketch calls
-  `esp_task_wdt_init(8, true)`, which is the core 2.x form.
+- ESP32 Arduino core 3.3.x (esp32 boards package 3.3.12). An earlier note
+  recorded 2.0.17; that was wrong. The watchdog setup selects the core 3.x
+  call (`esp_task_wdt_reconfigure`) or the core 2.x call (`esp_task_wdt_init`)
+  at compile time.
 - Libraries used by the sketch: Adafruit GFX, Adafruit SSD1306 and
   Adafruit ADS1X15. Their versions were not recorded.
 

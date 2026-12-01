@@ -95,7 +95,7 @@ Not yet measured: calibration across the operating range, controlled trip tests,
 
 ## Scope
 
-Jahan Pump Co. approved publishing the prototype hardware, wiring illustrations, photos, firmware and engineering documents here. Their commercial design and panel drawings are excluded, and public test material is limited to the initial bench tests above. Work on the pumps themselves is not covered by these records.
+Jahan Pump Co. approved publishing the prototype hardware, wiring illustrations, photos, firmware and engineering documents here. Their commercial design and panel drawings are excluded, and public test material is limited to the initial bench tests above. Work on the pumps themselves is not covered by these records. No conclusion about unpublished testing should be drawn from their absence here.
 
 ## Safety
 
